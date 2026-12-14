@@ -1,0 +1,49 @@
+
+name: Build Screen Translate APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'ScreenTranslate-Android-Starter-v2.zip'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install SDK
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          yes | sdkmanager --licenses
+
+      - name: Extract source
+        run: |
+          unzip ScreenTranslate-Android-Starter-v2.zip -d appsrc
+
+      - name: Install Gradle
+        run: |
+          curl -L https://services.gradle.org/distributions/gradle-8.9-bin.zip -o gradle.zip
+          unzip -q gradle.zip
+
+      - name: Build APK
+        run: |
+          ./gradle-8.9/bin/gradle -p appsrc assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ScreenTranslate-APK
+          path: appsrc/app/build/outputs/apk/debug/app-debug.apk
